@@ -165,9 +165,14 @@
 
           config = lib.mkIf cfg.enable (
             lib.mkMerge [
-              (lib.mkIf (ninjaPkg == null) (
-                lib.mkForce (throw "services.ninjaone.enable is true but no debPath/package set.")
-              ))
+              {
+                assertions = [
+                  {
+                    assertion = ninjaPkg != null;
+                    message = "services.ninjaone.enable = true, but neither debPath nor package is set.";
+                  }
+                ];
+              }
 
               {
                 environment.systemPackages = [ ninjaPkg ];
